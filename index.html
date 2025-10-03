@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de ROI para Jurídico Corporativo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f7fafc;
+            color: #595959;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Space Mono', monospace;
+            color: #00C0FF; /* Xertica Blue */
+            text-transform: uppercase;
+        }
+        .input-group label {
+            color: #595959;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            border-color: #E0E0E0;
+            border-width: 1px;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #d3d3d3;
+            outline: none;
+            opacity: 0.7;
+            -webkit-transition: .2s;
+            transition: opacity .2s;
+            border-radius: 4px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #00C0FF; /* Xertica Blue */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #00C0FF; /* Xertica Blue */
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Styles for PDF generation */
+        @media print {
+            body {
+                background-color: #FFFFFF !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            .screen-only {
+                display: none !important;
+            }
+            #pdf-report {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            h1, h2, h3, p, label, span, div {
+                color: #000000 !important;
+            }
+            .report-card {
+                background-color: #f0f0f0 !important;
+                border: 1px solid #cccccc !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl w-full">
+        <!-- This div is for screen view only -->
+        <div class="screen-only bg-white p-8 rounded-lg shadow-xl border border-gray-200">
+            <div class="flex justify-center mb-8">
+                <img src="https://storage.googleapis.com/etp-bucket/Logos%20Xertica.ai%20(.png)/xertica.ai/Copy%20of%20Logo_XERTICA_Black.png" 
+                     alt="Logo Xertica.ai" 
+                     class="h-16 w-auto"
+                     onerror="this.onerror=null; this.src='https://placehold.co/150x50/F0F0F0/595959?text=Logo+Xertica.ai';">
+            </div>
+
+            <h1 class="text-4xl font-bold text-center mb-4">REVOLUCIONE SEU JURÍDICO COM IA</h1>
+            <p class="text-center text-xl mb-8 text-[#595959]">
+                Descubra o <strong>impacto financeiro real</strong> da Inteligência Artificial na otimização do seu departamento jurídico.
+            </p>
+
+            <div class="mb-8 p-6 bg-[#caddee] rounded-lg shadow-md border border-[#00C0FF]">
+                <h2 class="text-2xl font-bold mb-4">INFORMAÇÕES DO RELATÓRIO</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="companyName" class="block text-sm font-medium text-[#595959] mb-2">Nome da Empresa</label>
+                        <input type="text" id="companyName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2" placeholder="Ex: Empresa S.A.">
+                    </div>
+                    <div>
+                        <label for="clientName" class="block text-sm font-medium text-[#595959] mb-2">Nome do Responsável</label>
+                        <input type="text" id="clientName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2" placeholder="Ex: Dr. João Silva">
+                    </div>
+                     <div>
+                        <label for="salespersonName" class="block text-sm font-medium text-[#595959] mb-2">Nome do Consultor</label>
+                        <input type="text" id="salespersonName" class="mt-1 block w-full p-2" placeholder="Ex: Ana Paula">
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-3xl font-bold text-center mb-6">CALCULADORA DE ROI</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Column 1: Financial Inputs -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">1. Dados Financeiros</h3>
+                    <div class="mb-6">
+                        <label for="monthlySalary" class="block text-sm font-medium text-[#595959] mb-2">Custo médio mensal por colaborador que executa tarefas repetitivas (R$)</label>
+                        <input type="number" id="monthlySalary" class="mt-1 block w-full p-2" min="0" step="100">
+                    </div>
+                    <div class="mb-6">
+                        <label for="numberOfCollaborators" class="block text-sm font-medium text-[#595959] mb-2">Quantidade de colaboradores envolvidos nessas tarefas</label>
+                        <input type="number" id="numberOfCollaborators" class="mt-1 block w-full p-2" min="1" step="1">
+                    </div>
+                    <div class="mt-8 mb-6">
+                        <label for="investment" class="block text-sm font-medium text-[#595959] mb-2 normal-case">Valor estimado anual de investimento em IA (R$)</label>
+                        <input type="range" id="investment" min="25000" max="2000000" value="25000" step="5000" class="w-full">
+                        <span id="investmentValueDisplay" class="block text-center text-lg font-bold mt-2 text-[#00C0FF]">R$ 25.000</span>
+                    </div>
+                </div>
+                <!-- Column 2: Manual Hours Inputs -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">2. Horas Manuais</h3>
+                    <h4 class="text-md font-bold mb-4 text-gray-600 normal-case">Horas por mês que cada colaborador gasta com:</h4>
+                     <div class="space-y-4">
+                        <div class="input-group">
+                            <label for="legalPiecesHours" class="mb-1">Elaboração de peças jurídicas</label>
+                            <input type="number" id="legalPiecesHours" class="mt-1 w-full p-2" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="documentReviewHours" class="mb-1">Validação e revisão de documentos</label>
+                            <input type="number" id="documentReviewHours" class="mt-1 w-full p-2" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="jurisprudenceResearchHours" class="mb-1">Pesquisa de jurisprudência</label>
+                            <input type="number" id="jurisprudenceResearchHours" class="mt-1 w-full p-2" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="clientServiceHours" class="mb-1">Atendimento ao cliente</label>
+                            <input type="number" id="clientServiceHours" class="mt-1 w-full p-2" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="videoTranscriptionHours" class="mb-1">Transcrição e análise de videos (audiência, depoimentos, etc)</label>
+                            <input type="number" id="videoTranscriptionHours" class="mt-1 w-full p-2" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic On-Screen Report -->
+            <div id="screen-report" class="mt-12">
+                <header class="mb-10 text-center">
+                    <h2 class="text-3xl font-bold text-gray-800">Sua Transformação em Números</h2>
+                    <p class="text-lg text-gray-600 mt-2">Veja o impacto do investimento em IA em tempo real.</p>
+                </header>
+                <main>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                            <h3 class="text-lg font-bold text-gray-700 mb-2">ROI TOTAL EM 1 ANO</h3>
+                            <p id="screen_roi" class="text-5xl font-bold text-gray-800">0%</p>
+                        </div>
+                        <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                            <h3 class="text-lg font-bold text-gray-700 mb-2">TEMPO DE PAYBACK</h3>
+                            <p class="text-5xl font-bold text-gray-800"><span id="screen_payback">0</span> <span class="text-3xl">meses</span></p>
+                        </div>
+                        <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                            <h3 class="text-lg font-bold text-gray-700 mb-2">HORAS ECONOMIZADAS</h3>
+                            <p id="screen_hours_saved" class="text-5xl font-bold text-gray-800">0</p>
+                            <p class="text-md text-gray-600">por ano</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-10 text-center">
+                        <h3 class="text-2xl font-bold text-gray-800">Análise Financeira do 1º Ano</h3>
+                    </div>
+                    
+                    <div class="mt-8 flex flex-col md:flex-row items-stretch justify-center space-y-4 md:space-y-0 md:space-x-4">
+                        <div class="report-card text-center p-4 rounded-lg border bg-gray-100 border-gray-300 flex-1 flex flex-col justify-center">
+                            <h4 class="font-bold text-gray-600">Custo Operacional Atual</h4>
+                            <p id="screen_cost_before" class="text-2xl font-bold text-gray-700">R$ 0,00</p>
+                        </div>
+                        <div class="flex items-center"><i class="fas fa-minus text-2xl text-gray-400"></i></div>
+                        <div class="report-card text-center p-4 rounded-lg border bg-[#caddee] border-[#00C0FF] flex-1 flex flex-col justify-center">
+                            <h4 class="font-bold text-gray-700">Economia com Horas</h4>
+                            <p id="screen_annual_savings" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                        </div>
+                        <div class="flex items-center"><i class="fas fa-plus text-2xl text-gray-400"></i></div>
+                        <div class="report-card text-center p-4 rounded-lg border bg-[#caddee] border-[#00C0FF] flex-1 flex flex-col justify-center">
+                            <h4 class="font-bold text-gray-700">Investimento da Solução</h4>
+                            <p id="screen_investment" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                        </div>
+                        <div class="flex items-center"><i class="fas fa-equals text-2xl text-gray-400"></i></div>
+                        <div class="report-card text-center p-4 rounded-lg border bg-gray-600 border-gray-700 flex-1 flex flex-col justify-center">
+                            <h4 class="font-bold text-white">Novo Custo Anual</h4>
+                            <p id="screen_cost_after" class="text-2xl font-bold text-white">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF] text-center">
+                        <h3 class="text-xl font-bold text-gray-700 mb-2">ECONOMIA LÍQUIDA (1º ANO)</h3>
+                        <p class="text-sm text-gray-600">(Economia com Horas - Investimento da Solução)</p>
+                        <p id="screen_net_savings" class="text-5xl font-bold text-gray-800 mt-2">R$ 0,00</p>
+                    </div>
+
+                </main>
+            </div>
+            
+            <div class="flex justify-center space-x-4 mt-12">
+                <button id="clearButton" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-gray-600 transition duration-300 shadow-md">Limpar Campos</button>
+                <button id="generatePdfButton" class="bg-[#00C0FF] text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-500 transition duration-300 shadow-md">Gerar PDF</button>
+            </div>
+
+            <!-- Calculation Rules Footer -->
+            <div class="mt-12 border-t pt-6 screen-only">
+                <div id="rules-toggle" class="cursor-pointer">
+                    <h3 class="text-xl font-bold text-gray-700 hover:text-[#00C0FF] transition-colors">
+                        Regras de Cálculo (Apenas para Consulta)
+                        <i id="rules-arrow" class="fas fa-chevron-down ml-2 transition-transform"></i>
+                    </h3>
+                </div>
+                <div id="rules-content" class="hidden mt-4 text-sm text-gray-600 bg-gray-50 p-6 rounded-lg border">
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Custo por Hora do Colaborador:</strong> <code>Custo Mensal / 160 horas</code>. Considera-se uma média de 160 horas de trabalho por mês (CLT).</li>
+                        <li><strong>Total de Horas Manuais (Anual):</strong> Soma de todas as horas gastas em tarefas por colaborador, multiplicado pelo número de colaboradores e por 12 meses.</li>
+                        <li><strong>Custo Operacional Atual (Anual):</strong> <code>Total de Horas Manuais Anual * Custo por Hora</code>. Representa o custo total da operação manual hoje.</li>
+                        <li><strong>Total de Horas Economizadas com IA (Anual):</strong> Para cada tarefa, multiplica-se as horas gastas pelo seu respectivo percentual de economia. A soma de todas as tarefas é então multiplicada pelo número de colaboradores e por 12.</li>
+                        <li><strong>Economia com Horas (Anual):</strong> <code>Total de Horas Economizadas Anual * Custo por Hora</code>. Este é o valor bruto que a empresa deixa de gastar com mão de obra.</li>
+                        <li><strong>Economia Líquida (1º Ano):</strong> <code>Economia com Horas Anual - Investimento da Solução</code>. É o lucro real no primeiro ano, após pagar pela solução.</li>
+                        <li><strong>ROI (Retorno sobre o Investimento):</strong> <code>(Economia com Horas Anual / Investimento da Solução) * 100</code>. Mostra o retorno gerado a cada real investido.</li>
+                        <li><strong>Tempo de Payback (meses):</strong> <code>Investimento da Solução / (Economia com Horas Anual / 12)</code>. Mostra em quantos meses o investimento se paga.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Disclaimers for screen view -->
+            <div class="mt-8 pt-4 border-t text-center text-xs text-gray-500 screen-only">
+                <p class="mb-2"><strong>Aviso Legal:</strong> Esta é uma simulação de resultados potenciais. Embora baseada em dados realistas, não representa uma garantia ou promessa de retorno sobre o investimento (ROI).</p>
+                <p><strong>Importante:</strong> Os cálculos de retorno de investimento apresentados não incluem eventuais custos associados ao consumo de serviços em nuvem, que podem variar conforme o uso.</p>
+            </div>
+
+        </div>
+
+        <!-- This div is for PDF view only -->
+        <div id="pdf-report" class="hidden bg-white p-8 rounded-lg">
+            <header class="mb-10 text-center">
+                <img src="https://storage.googleapis.com/etp-bucket/Logos%20Xertica.ai%20(.png)/xertica.ai/Copy%20of%20Logo_XERTICA_Black.png" alt="Logo Xertica.ai" class="h-20 w-auto mx-auto mb-6">
+                <h1 class="text-4xl font-bold text-gray-800">Relatório de Impacto da IA</h1>
+                <div class="mt-8 border-t pt-6 text-center">
+                    <p class="text-lg text-gray-600 normal-case">Retorno de Investimento para a empresa:</p>
+                    <h2 id="pdf_company_name" class="text-3xl font-bold text-gray-800 mt-1 normal-case">NOME DA EMPRESA</h2>
+                    <p id="pdf_client_name" class="text-md text-gray-500 mt-1 normal-case">Nome do Responsável</p>
+                </div>
+            </header>
+            <main>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                    <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                        <h3 class="text-lg font-bold text-gray-700 mb-2">ROI TOTAL EM 1 ANO</h3>
+                        <p id="pdf_roi" class="text-5xl font-bold text-gray-800">0%</p>
+                    </div>
+                    <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                        <h3 class="text-lg font-bold text-gray-700 mb-2">TEMPO DE PAYBACK</h3>
+                        <p class="text-5xl font-bold text-gray-800"><span id="pdf_payback">0</span> <span class="text-3xl">meses</span></p>
+                    </div>
+                    <div class="report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF]">
+                        <h3 class="text-lg font-bold text-gray-700 mb-2">HORAS ECONOMIZADAS</h3>
+                        <p id="pdf_hours_saved" class="text-5xl font-bold text-gray-800">0</p>
+                        <p class="text-md text-gray-600">por ano</p>
+                    </div>
+                </div>
+                <div class="mt-10 text-center"><h3 class="text-2xl font-bold text-gray-800">Análise Financeira do 1º Ano</h3></div>
+                <div class="mt-8 flex items-stretch justify-center space-x-4">
+                    <div class="report-card text-center p-4 rounded-lg border bg-gray-100 border-gray-300 flex-1 flex flex-col justify-center">
+                        <h4 class="font-bold text-gray-600">Custo Atual</h4>
+                        <p id="pdf_cost_before" class="text-2xl font-bold text-gray-700">R$ 0,00</p>
+                    </div>
+                    <div class="flex items-center"><i class="fas fa-minus text-2xl text-gray-400"></i></div>
+                    <div class="report-card text-center p-4 rounded-lg border bg-[#caddee] border-[#00C0FF] flex-1 flex flex-col justify-center">
+                        <h4 class="font-bold text-gray-700">Economia (Horas)</h4>
+                        <p id="pdf_annual_savings" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                    </div>
+                    <div class="flex items-center"><i class="fas fa-plus text-2xl text-gray-400"></i></div>
+                    <div class="report-card text-center p-4 rounded-lg border bg-[#caddee] border-[#00C0FF] flex-1 flex flex-col justify-center">
+                        <h4 class="font-bold text-gray-700">Investimento da Solução</h4>
+                        <p id="pdf_investment" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                    </div>
+                    <div class="flex items-center"><i class="fas fa-equals text-2xl text-gray-400"></i></div>
+                    <div class="report-card text-center p-4 rounded-lg border bg-gray-600 border-gray-700 flex-1 flex flex-col justify-center">
+                        <h4 class="font-bold text-white">Novo Custo Anual</h4>
+                        <p id="pdf_cost_after" class="text-2xl font-bold text-white">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="mt-8 report-card bg-[#caddee] p-6 rounded-lg border border-[#00C0FF] text-center">
+                    <h3 class="text-xl font-bold text-gray-700 mb-2">ECONOMIA LÍQUIDA (1º ANO)</h3>
+                    <p id="pdf_net_savings" class="text-5xl font-bold text-gray-800 mt-2">R$ 0,00</p>
+                </div>
+            </main>
+            <footer class="text-center mt-12 text-xs text-gray-400 space-y-2">
+                <p><strong>Aviso Legal:</strong> Esta é uma simulação de resultados potenciais. Embora baseada em dados realistas, não representa uma garantia ou promessa de retorno sobre o investimento (ROI).</p>
+                <p><strong>Importante:</strong> Os cálculos de retorno de investimento apresentados não incluem eventuais custos associados ao consumo de serviços em nuvem, que podem variar conforme o uso.</p>
+                <p class="pt-2 border-t border-gray-200 mt-2">Gerado em: <span id="pdf_generation_date"></span></p>
+                <p id="pdf_salesperson_name" class="mt-2">Relatório preparado por: N/A</p>
+            </footer>
+        </div>
+    </div>
+    
+    <div id="customAlert" class="fixed top-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-md shadow-lg hidden z-50">
+        <span id="alertMessageText"></span>
+    </div>
+
+    <script>
+        // --- DOM ELEMENTS ---
+        const companyNameInput = document.getElementById('companyName');
+        const clientNameInput = document.getElementById('clientName');
+        const salespersonNameInput = document.getElementById('salespersonName');
+        const monthlySalaryInput = document.getElementById('monthlySalary');
+        const numberOfCollaboratorsInput = document.getElementById('numberOfCollaborators');
+        // Updated manual hours inputs
+        const legalPiecesHoursInput = document.getElementById('legalPiecesHours');
+        const documentReviewHoursInput = document.getElementById('documentReviewHours');
+        const jurisprudenceResearchHoursInput = document.getElementById('jurisprudenceResearchHours');
+        const clientServiceHoursInput = document.getElementById('clientServiceHours');
+        const videoTranscriptionHoursInput = document.getElementById('videoTranscriptionHours');
+        
+        const investmentInput = document.getElementById('investment');
+        const investmentValueDisplay = document.getElementById('investmentValueDisplay');
+        const clearButton = document.getElementById('clearButton');
+        const generatePdfButton = document.getElementById('generatePdfButton');
+        const customAlert = document.getElementById('customAlert');
+        const alertMessageText = document.getElementById('alertMessageText');
+        const rulesToggle = document.getElementById('rules-toggle');
+        const rulesContent = document.getElementById('rules-content');
+        const rulesArrow = document.getElementById('rules-arrow');
+
+        // On-Screen Report Elements
+        const screenRoi = document.getElementById('screen_roi');
+        const screenPayback = document.getElementById('screen_payback');
+        const screenHoursSaved = document.getElementById('screen_hours_saved');
+        const screenCostBefore = document.getElementById('screen_cost_before');
+        const screenAnnualSavings = document.getElementById('screen_annual_savings');
+        const screenInvestment = document.getElementById('screen_investment');
+        const screenCostAfter = document.getElementById('screen_cost_after');
+        const screenNetSavings = document.getElementById('screen_net_savings');
+
+        // PDF Report Elements
+        const pdfCompanyName = document.getElementById('pdf_company_name');
+        const pdfClientName = document.getElementById('pdf_client_name');
+        const pdfSalespersonName = document.getElementById('pdf_salesperson_name');
+        const pdfRoi = document.getElementById('pdf_roi');
+        const pdfPayback = document.getElementById('pdf_payback');
+        const pdfHoursSaved = document.getElementById('pdf_hours_saved');
+        const pdfCostBefore = document.getElementById('pdf_cost_before');
+        const pdfAnnualSavings = document.getElementById('pdf_annual_savings');
+        const pdfInvestment = document.getElementById('pdf_investment');
+        const pdfCostAfter = document.getElementById('pdf_cost_after');
+        const pdfNetSavings = document.getElementById('pdf_net_savings');
+        const pdfGenerationDate = document.getElementById('pdf_generation_date');
+
+        // --- CONSTANTS ---
+        // Updated savings percentages based on new activities
+        const savingsPercentages = {
+            legalPieces: 0.80,
+            documentReview: 0.70,
+            jurisprudenceResearch: 0.80,
+            clientService: 0.70,
+            videoTranscription: 0.85
+        };
+        const LOCAL_STORAGE_KEY = 'roiCalculatorData_legal_v4'; // Updated key to avoid conflicts
+
+        // --- FUNCTIONS ---
+        const formatCurrency = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        const formatNumber = (value, decimals = 0) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+
+        function alertMessage(message, type) {
+            alertMessageText.textContent = message;
+            customAlert.className = 'fixed top-4 right-4 text-white px-4 py-2 rounded-md shadow-lg z-50'; // Reset
+            const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-blue-500' };
+            customAlert.classList.add(colors[type] || 'bg-blue-500');
+            customAlert.classList.remove('hidden');
+            setTimeout(() => customAlert.classList.add('hidden'), 3000);
+        }
+
+        function saveCalculatorState() {
+            const dataToSave = {
+                companyName: companyNameInput.value, clientName: clientNameInput.value,
+                salespersonName: salespersonNameInput.value, monthlySalary: monthlySalaryInput.value,
+                numberOfCollaborators: numberOfCollaboratorsInput.value,
+                // Save new fields
+                legalPiecesHours: legalPiecesHoursInput.value,
+                documentReviewHours: documentReviewHoursInput.value,
+                jurisprudenceResearchHours: jurisprudenceResearchHoursInput.value,
+                clientServiceHours: clientServiceHoursInput.value,
+                videoTranscriptionHours: videoTranscriptionHoursInput.value,
+                investment: investmentInput.value
+            };
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataToSave));
+            } catch (e) {
+                console.error("Erro ao salvar dados:", e);
+                alertMessage("Erro ao salvar dados. Seu navegador pode estar no modo privado.", "error");
+            }
+        }
+
+        function loadCalculatorState() {
+            try {
+                const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    companyNameInput.value = data.companyName || '';
+                    clientNameInput.value = data.clientName || '';
+                    salespersonNameInput.value = data.salespersonName || '';
+                    monthlySalaryInput.value = data.monthlySalary || '';
+                    numberOfCollaboratorsInput.value = data.numberOfCollaborators || '';
+                    // Load new fields
+                    legalPiecesHoursInput.value = data.legalPiecesHours || '';
+                    documentReviewHoursInput.value = data.documentReviewHours || '';
+                    jurisprudenceResearchHoursInput.value = data.jurisprudenceResearchHours || '';
+                    clientServiceHoursInput.value = data.clientServiceHours || '';
+                    videoTranscriptionHoursInput.value = data.videoTranscriptionHours || '';
+                    investmentInput.value = data.investment || investmentInput.min;
+                }
+            } catch (e) {
+                console.error("Erro ao carregar dados:", e);
+                alertMessage("Erro ao carregar dados salvos.", "error");
+            }
+            calculateROI();
+        }
+
+        function clearFields(shouldSave = true) {
+            const inputs = [
+                companyNameInput, clientNameInput, salespersonNameInput, 
+                monthlySalaryInput, numberOfCollaboratorsInput, 
+                // Clear new fields
+                legalPiecesHoursInput, documentReviewHoursInput, 
+                jurisprudenceResearchHoursInput, clientServiceHoursInput, 
+                videoTranscriptionHoursInput
+            ];
+            inputs.forEach(input => input.value = '');
+            investmentInput.value = investmentInput.min;
+            calculateROI();
+            if (shouldSave) saveCalculatorState();
+            alertMessage("Campos limpos!", "info");
+        }
+
+        function calculateROI() {
+            // Get values from inputs
+            const monthlySalary = parseFloat(monthlySalaryInput.value) || 0;
+            const numberOfCollaborators = parseFloat(numberOfCollaboratorsInput.value) || 0;
+            const investment = parseFloat(investmentInput.value) || 0;
+
+            // Get values from new hour inputs
+            const hoursPerCollaborator = {
+                legalPieces: parseFloat(legalPiecesHoursInput.value) || 0,
+                documentReview: parseFloat(documentReviewHoursInput.value) || 0,
+                jurisprudenceResearch: parseFloat(jurisprudenceResearchHoursInput.value) || 0,
+                clientService: parseFloat(clientServiceHoursInput.value) || 0,
+                videoTranscription: parseFloat(videoTranscriptionHoursInput.value) || 0
+            };
+
+            // --- CALCULATIONS ---
+            const costPerHour = monthlySalary > 0 ? monthlySalary / 160 : 0; // Adjusted for CLT
+            const totalManualHoursPerCollaborator = Object.values(hoursPerCollaborator).reduce((sum, h) => sum + h, 0);
+            const totalManualHoursMonthly = totalManualHoursPerCollaborator * numberOfCollaborators;
+            const totalManualHoursAnnual = totalManualHoursMonthly * 12;
+            
+            // Calculate saved hours using the new structure
+            const savedHoursPerCollaborator = Object.keys(hoursPerCollaborator).reduce((sum, task) => {
+                return sum + (hoursPerCollaborator[task] * savingsPercentages[task]);
+            }, 0);
+
+            const totalHoursSavedMonthly = savedHoursPerCollaborator * numberOfCollaborators;
+            const totalHoursSavedAnnual = totalHoursSavedMonthly * 12;
+            
+            const valueSavedMonthly = totalHoursSavedMonthly * costPerHour;
+            const annualSavings = valueSavedMonthly * 12; // This is Gross Savings
+
+            const costBeforeAnnual = totalManualHoursAnnual * costPerHour;
+            const costAfterAnnual = (costBeforeAnnual - annualSavings) + investment;
+            const netSavings = annualSavings - investment; // This is Net Savings for the 1st year
+
+            const roi = investment > 0 ? (annualSavings / investment) * 100 : 0;
+            const paybackMonths = valueSavedMonthly > 0 ? investment / valueSavedMonthly : 0;
+
+            // --- UPDATE UI (BOTH SCREEN AND PDF) ---
+            investmentValueDisplay.textContent = formatCurrency(investment);
+            
+            // On-Screen Report
+            screenRoi.textContent = `${formatNumber(roi)}%`;
+            screenPayback.textContent = paybackMonths > 0 && isFinite(paybackMonths) ? formatNumber(paybackMonths, 1) : 'N/A';
+            screenHoursSaved.textContent = formatNumber(totalHoursSavedAnnual);
+            screenCostBefore.textContent = formatCurrency(costBeforeAnnual);
+            screenAnnualSavings.textContent = formatCurrency(annualSavings);
+            screenInvestment.textContent = formatCurrency(investment);
+            screenCostAfter.textContent = formatCurrency(costAfterAnnual);
+            screenNetSavings.textContent = formatCurrency(netSavings);
+            
+            // PDF Report
+            pdfCompanyName.textContent = companyNameInput.value || 'NOME DA EMPRESA';
+            pdfClientName.textContent = clientNameInput.value || 'Nome do Responsável';
+            pdfSalespersonName.textContent = `Relatório preparado por: ${salespersonNameInput.value || 'N/A'}`;
+            pdfRoi.textContent = `${formatNumber(roi)}%`;
+            pdfPayback.textContent = paybackMonths > 0 && isFinite(paybackMonths) ? formatNumber(paybackMonths, 1) : 'N/A';
+            pdfHoursSaved.textContent = formatNumber(totalHoursSavedAnnual);
+            pdfCostBefore.textContent = formatCurrency(costBeforeAnnual);
+            pdfAnnualSavings.textContent = formatCurrency(annualSavings);
+            pdfInvestment.textContent = formatCurrency(investment);
+            pdfCostAfter.textContent = formatCurrency(costAfterAnnual);
+            pdfNetSavings.textContent = formatCurrency(netSavings);
+            pdfGenerationDate.textContent = new Date().toLocaleDateString('pt-BR');
+        }
+        
+        function debounce(func, delay) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // --- EVENT LISTENERS ---
+        const debouncedSave = debounce(() => {
+            calculateROI();
+            saveCalculatorState();
+        }, 500);
+
+        document.querySelectorAll('input').forEach(input => input.addEventListener('input', debouncedSave));
+        document.addEventListener('DOMContentLoaded', loadCalculatorState);
+        clearButton.addEventListener('click', () => clearFields(true));
+        generatePdfButton.addEventListener('click', () => {
+            window.print();
+        });
+        rulesToggle.addEventListener('click', () => {
+            rulesContent.classList.toggle('hidden');
+            rulesArrow.classList.toggle('fa-chevron-down');
+            rulesArrow.classList.toggle('fa-chevron-up');
+        });
+    </script>
+</body>
+</html>
